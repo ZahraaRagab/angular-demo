@@ -1,0 +1,44 @@
+<article
+  class="card"
+  [class.card--highlight]="highlight"
+  (click)="onCardClick()"
+>
+  <div class="card__badge" [class.card__badge--out]="!product.inStock">
+    {{ product.inStock ? 'In Stock' : 'Out of Stock' }}
+  </div>
+
+  <img
+    class="card__image"
+    [src]="product.image"
+    [alt]="product.name"
+    (error)="onImageError($event)"
+  />
+
+  <div class="card__body">
+    <span class="card__category">{{ product.category | uppercase }}</span>
+    <h3 class="card__title">{{ product.name }}</h3>
+    <p class="card__price">{{ product.price | price }}</p>
+
+    <button
+      class="card__btn"
+      type="button"
+      [disabled]="!product.inStock"
+      (click)="onAddToCart($event)"
+    >
+      Add to Cart
+    </button>
+
+    <p class="card__clicks">Card clicks: {{ clickCount }}</p>
+  </div>
+
+  @if (lifecycleLog.length) {
+    <details class="card__lifecycle">
+      <summary>Lifecycle Log</summary>
+      <ul>
+        @for (log of lifecycleLog; track log) {
+          <li>{{ log }}</li>
+        }
+      </ul>
+    </details>
+  }
+</article>

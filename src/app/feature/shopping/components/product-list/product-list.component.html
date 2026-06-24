@@ -1,0 +1,22 @@
+<section class="product-list">
+  <h2>Product List</h2>
+  <div class="grid">
+    @for (product of products; track product.id) {
+      <article
+        class="product-card"
+        [class.product-card--selected]="selectedId === product.id"
+        (click)="onSelect(product)"
+      >
+        <img [src]="product.image" [alt]="product.name" />
+        <div class="product-card__body">
+          <span class="category">{{ product.category }}</span>
+          <h3>{{ product.name }}</h3>
+          <p class="price">{{ product.price | egpCurrency }}</p>
+          <span class="stock" [class.out]="!product.inStock">
+            {{ product.inStock ? 'In Stock' : 'Out of Stock' }}
+          </span>
+        </div>
+      </article>
+    }
+  </div>
+</section>

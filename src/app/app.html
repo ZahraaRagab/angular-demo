@@ -1,0 +1,30 @@
+<div class="app">
+  <header class="app-header">
+    <div>
+      <h1>Shopping Application</h1>
+      <p>Product List · Product Details · Shopping Cart</p>
+    </div>
+    <button type="button" class="discount-btn" (click)="cycleDiscount()">
+      Store discount: {{ discountPercent }}%
+    </button>
+  </header>
+
+  <div class="layout">
+    <div class="main">
+      <app-product-list
+        [products]="products"
+        [selectedId]="selectedProduct?.id ?? null"
+        (productSelected)="onProductSelected($event)"
+      />
+
+      <app-product-details
+        [product]="selectedProduct"
+        (addToCart)="onAddToCart($event)"
+      />
+    </div>
+
+    <aside class="sidebar">
+      <app-cart [discountPercent]="discountPercent" />
+    </aside>
+  </div>
+</div>

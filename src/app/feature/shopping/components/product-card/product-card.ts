@@ -1,12 +1,4 @@
-import {
-  Component,
-  EventEmitter,
-  Input,
-  OnChanges,
-  OnInit,
-  Output,
-  SimpleChanges,
-} from '@angular/core';
+import { Component, input, output } from '@angular/core';
 import { UpperCasePipe } from '@angular/common';
 import { Product } from '../../../../core/models/product';
 import { PricePipe } from '../../../../core/pipes/price.pipe';
@@ -18,38 +10,23 @@ import { PricePipe } from '../../../../core/pipes/price.pipe';
   templateUrl: './product-card.html',
   styleUrl: './product-card.css',
 })
-export class ProductCard implements OnInit, OnChanges {
-  @Input({ required: true }) product!: Product;
-  @Input() highlight = false;
+export class ProductCard {
+  readonly product = input.required<Product>();
+  readonly highlight = input(false);
 
-  @Output() addToCart = new EventEmitter<Product>();
-  @Output() cardSelected = new EventEmitter<Product>();
+  readonly addToCart = output<Product>();
+  readonly cardSelected = output<Product>();
 
-  lifecycleLog: string[] = [];
   clickCount = 0;
-
-  ngOnInit(): void {
-    this.lifecycleLog.push(`ngOnInit: loaded card "${this.product.name}"`);
-  }
-
-  ngOnChanges(changes: SimpleChanges): void {
-    if (changes['highlight']) {
-      const status = changes['highlight'].currentValue ? 'enabled' : 'normal';
-      this.lifecycleLog.push(`ngOnChanges: highlight → ${status}`);
-    }
-    if (changes['product'] && !changes['product'].firstChange) {
-      this.lifecycleLog.push(`ngOnChanges: product changed to "${this.product.name}"`);
-    }
-  }
 
   onAddToCart(event: MouseEvent): void {
     event.stopPropagation();
-    this.addToCart.emit(this.product);
+    this.addToCart.emit(this.product());
   }
 
   onCardClick(): void {
     this.clickCount++;
-    this.cardSelected.emit(this.product);
+    this.cardSelected.emit(this.product());
   }
 
   onImageError(event: Event): void {

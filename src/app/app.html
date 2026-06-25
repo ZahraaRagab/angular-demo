@@ -5,26 +5,32 @@
       <p>Product List · Product Details · Shopping Cart</p>
     </div>
     <button type="button" class="discount-btn" (click)="cycleDiscount()">
-      Store discount: {{ discountPercent }}%
+      Store discount: {{ discountPercent() }}%
     </button>
   </header>
+
+  @if (productsError()) {
+    <p class="app-error">{{ productsError() }} Run <code>npm run api</code> first.</p>
+  }
 
   <div class="layout">
     <div class="main">
       <app-product-list
-        [products]="products"
-        [selectedId]="selectedProduct?.id ?? null"
+        [products]="products()"
+        [selectedId]="selectedProduct()?.id ?? null"
+        [loading]="productsLoading()"
         (productSelected)="onProductSelected($event)"
+        (addToCart)="onAddToCart($event)"
       />
 
       <app-product-details
-        [product]="selectedProduct"
+        [product]="selectedProduct()"
         (addToCart)="onAddToCart($event)"
       />
     </div>
 
     <aside class="sidebar">
-      <app-cart [discountPercent]="discountPercent" />
+      <app-cart [discountPercent]="discountPercent()" />
     </aside>
   </div>
 </div>

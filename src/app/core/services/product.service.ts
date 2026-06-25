@@ -1,66 +1,38 @@
-import { Injectable } from '@angular/core';
+import { computed, inject, Injectable, signal } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
 import { Product } from '../models/product';
+import { API_URL } from '../config/api-url';
 
 @Injectable({ providedIn: 'root' })
 export class ProductService {
-  readonly products: Product[] = [
-    {
-      id: 1,
-      name: 'Bluetooth Headphones',
-      price: 450,
-      category: 'Electronics',
-      description: 'Wireless over-ear headphones with noise cancellation and 30-hour battery life.',
-      inStock: true,
-      image: 'https://placehold.co/400x280/3b82f6/ffffff?text=Headphones',
-    },
-    {
-      id: 2,
-      name: 'Wireless Mouse',
-      price: 120,
-      category: 'Electronics',
-      description: 'Ergonomic wireless mouse with adjustable DPI and silent clicks.',
-      inStock: true,
-      image: 'https://placehold.co/400x280/8b5cf6/ffffff?text=Mouse',
-    },
-    {
-      id: 3,
-      name: 'Mechanical Keyboard',
-      price: 890,
-      category: 'Electronics',
-      description: 'RGB mechanical keyboard with blue switches and aluminum frame.',
-      inStock: true,
-      image: 'https://placehold.co/400x280/6366f1/ffffff?text=Keyboard',
-    },
-    {
-      id: 4,
-      name: 'Fast Charger',
-      price: 180,
-      category: 'Accessories',
-      description: '65W USB-C fast charger compatible with phones and laptops.',
-      inStock: true,
-      image: 'https://placehold.co/400x280/22c55e/ffffff?text=Charger',
-    },
-    {
-      id: 5,
-      name: 'Phone Case',
-      price: 75,
-      category: 'Accessories',
-      description: 'Shockproof silicone case with raised edges for screen protection.',
-      inStock: true,
-      image: 'https://placehold.co/400x280/f59e0b/ffffff?text=Case',
-    },
-    {
-      id: 6,
-      name: 'Smart Watch',
-      price: 1500,
-      category: 'Electronics',
-      description: 'Fitness smartwatch with heart rate monitor and GPS tracking.',
-      inStock: false,
-      image: 'https://placehold.co/400x280/ef4444/ffffff?text=Watch',
-    },
-  ];
+  private readonly http = inject(HttpClient);
+
+  private readonly _products = signal<Product[]>([]);
+  private readonly _loading = signal(false);
+  private readonly _error = signal<string | null>(null);
+
+  readonly products = this._products.asReadonly();
+  readonly loading = this._loading.asReadonly();
+  readonly error = this._error.asReadonly();
+  readonly productCount = computed(() => this._products().length);
+
+  loadProducts(): void {
+    this._loading.set(true);
+    this._error.set(null);
+
+    this.http.get<Product[]>(API_URL.products).subscribe({
+      next: (products) => {
+        this._products.set(products);
+        this._loading.set(false);
+      },
+      error: () => {
+        this._error.set('Failed to load products from API.');
+        this._loading.set(false);
+      },
+    });
+  }
 
   getById(id: number): Product | undefined {
-    return this.products.find((p) => p.id === id);
+    return this._products().find((product) => product.id === id);
   }
 }

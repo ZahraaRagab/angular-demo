@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, Output } from '@angular/core';
+import { Component, input, output } from '@angular/core';
 import { Product } from '../../../../core/models/product';
 import { EgpCurrencyPipe } from '../../../../core/pipes/egp-currency.pipe';
 
@@ -10,12 +10,13 @@ import { EgpCurrencyPipe } from '../../../../core/pipes/egp-currency.pipe';
   styleUrl: './product-details.component.css',
 })
 export class ProductDetailsComponent {
-  @Input() product: Product | null = null;
-  @Output() addToCart = new EventEmitter<Product>();
+  readonly product = input<Product | null>(null);
+  readonly addToCart = output<Product>();
 
   onAddToCart(): void {
-    if (this.product?.inStock) {
-      this.addToCart.emit(this.product);
+    const selected = this.product();
+    if (selected?.inStock) {
+      this.addToCart.emit(selected);
     }
   }
 }

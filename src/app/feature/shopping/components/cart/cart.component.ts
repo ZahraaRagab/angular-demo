@@ -1,70 +1,47 @@
-import { Component, Input, OnChanges, OnDestroy, OnInit, SimpleChanges, inject } from '@angular/core';
-import { FormsModule } from '@angular/forms';
-import { Subscription } from 'rxjs';
+import { Component, computed, inject, input } from '@angular/core';
 import { CartItem } from '../../../../core/models/cart-item.model';
-import { CartService } from '../../../../core/services/cart.service';
+import { ProductCartService } from '../../../../core/services/product-cart.service';
 import { EgpCurrencyPipe } from '../../../../core/pipes/egp-currency.pipe';
 import { DiscountPipe } from '../../../../core/pipes/discount.pipe';
 
 @Component({
   selector: 'app-cart',
   standalone: true,
-  imports: [FormsModule, EgpCurrencyPipe],
-    providers: [DiscountPipe],
+  imports: [EgpCurrencyPipe],
+  providers: [DiscountPipe],
   templateUrl: './cart.component.html',
   styleUrl: './cart.component.css',
 })
-export class CartComponent implements OnInit, OnChanges, OnDestroy {
+export class CartComponent {
+  private readonly cartService = inject(ProductCartService);
+  private readonly discountPipe = inject(DiscountPipe);
 
-  private itemsSubscription?: Subscription;
-  @Input() discountPercent = 10;
-  cartItems: CartItem[] = [];
-    constructor(private cartService: CartService, private discountPipe: DiscountPipe){
-      }
+  readonly discountPercent = input(10);
 
-  ngOnInit(): void {
-    this.itemsSubscription = this.cartService.items$.subscribe((items) => {
-      this.cartItems = items;
-    });
-    console.log('[Cart] ngOnInit', this.cartItems);
-  }
+  protected readonly cartItems = this.cartService.items;
+  protected readonly cartLoading = this.cartService.loading;
+  protected readonly cartError = this.cartService.error;
 
-  ngOnChanges(changes: SimpleChanges): void {
-    if (changes['discountPercent']) {
-      console.log('[Cart] ngOnChanges discount:', changes['discountPercent'].currentValue);
-    }
-  }
+  protected readonly subtotalBeforeDiscount = this.cartService.subtotal;
 
-  ngOnDestroy(): void {
-    this.itemsSubscription?.unsubscribe();
-  }
+  protected readonly grandTotal = computed(() => {
+    const subtotal = this.cartService.subtotal();
+    return this.discountPipe.transform(subtotal, this.discountPercent());
+  });
 
-  get subtotalBeforeDiscount(): number {
-    return this.cartService.subtotal;
-  }
-
-  get totalAfterDiscount(): number {
-    return this.cartItems.reduce(
-      (sum, item) =>
-        sum + this.discountPipe.transform(item.price * item.quantity, this.discountPercent),
-      0,
-    );
-  }
+  protected readonly discountAmount = computed(
+    () => this.subtotalBeforeDiscount() - this.grandTotal(),
+  );
 
   getLineTotalBeforeDiscount(item: CartItem): number {
-    return item.price * item.quantity;
+    return this.cartService.getLineTotal(item);
   }
 
   getLineTotalAfterDiscount(item: CartItem): number {
-    return this.discountPipe.transform(item.price * item.quantity, this.discountPercent);
-  }
-
-  onQuantityChange(item: CartItem, value: string): void {
-    const quantity = parseInt(value, 10);
-    if (isNaN(quantity) || quantity < 1) {
-      return;
-    }
-    this.cartService.updateQuantity(item.id, quantity);
+    return this.discountPipe.transform(
+      this.getLineTotalBeforeDiscount(item),
+      this.discountPercent(),
+    );
   }
 
   onRemove(item: CartItem): void {
@@ -72,10 +49,10 @@ export class CartComponent implements OnInit, OnChanges, OnDestroy {
   }
 
   onCheckout(): void {
-    if (this.cartItems.length === 0) {
+    if (this.cartItems().length === 0) {
       return;
     }
-    alert(`Order placed! Total: ${this.totalAfterDiscount.toFixed(2)} EGP`);
+    alert(`Order placed! Grand total: ${this.grandTotal().toFixed(2)} EGP`);
     this.cartService.clearCart();
   }
 }

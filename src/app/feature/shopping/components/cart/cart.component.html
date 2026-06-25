@@ -1,14 +1,18 @@
 <section class="cart">
   <header class="cart-header">
     <h2>Shopping Cart</h2>
-    <span class="badge">{{ cartItems.length }} item(s)</span>
+    <span class="badge">{{ cartItems().length }} item(s)</span>
   </header>
 
-  @if (cartItems.length === 0) {
+  @if (cartLoading()) {
+    <p class="loading">Loading cart...</p>
+  } @else if (cartError()) {
+    <p class="error">{{ cartError() }}</p>
+  } @else if (cartItems().length === 0) {
     <p class="empty">Your cart is empty. Add products from the list.</p>
   } @else {
     <ul class="cart-list">
-      @for (item of cartItems; track item.id) {
+      @for (item of cartItems(); track item.id) {
         <li class="cart-item">
           <div class="item-header">
             <strong class="item-name">{{ item.name }}</strong>
@@ -21,26 +25,18 @@
           </div>
 
           <div class="item-row">
-            <label class="label" [for]="'qty-' + item.id">Amount:</label>
-            <input
-              class="qty-input"
-              type="number"
-              min="1"
-              [id]="'qty-' + item.id"
-              [value]="item.quantity"
-              (change)="onQuantityChange(item, qtyInput.value)"
-              #qtyInput
-            />
+            <span class="label">Count:</span>
+            <span class="count">{{ item.quantity }}</span>
           </div>
 
           <div class="line-totals">
             <div class="line-total">
-              <span>Item total (price x count):</span>
+              <span>Item total (price × count):</span>
               <strong>{{ getLineTotalBeforeDiscount(item) | egpCurrency }}</strong>
             </div>
-            @if (discountPercent > 0) {
+            @if (discountPercent() > 0) {
               <div class="line-total line-total--discount">
-                <span>After {{ discountPercent }}% discount:</span>
+                <span>After {{ discountPercent() }}% discount:</span>
                 <strong>{{ getLineTotalAfterDiscount(item) | egpCurrency }}</strong>
               </div>
             }
@@ -52,18 +48,18 @@
     <footer class="cart-footer">
       <div class="totals">
         <div class="total-row">
-          <span>Total before discount:</span>
-          <strong>{{ subtotalBeforeDiscount | egpCurrency }}</strong>
+          <span>Subtotal:</span>
+          <strong>{{ subtotalBeforeDiscount() | egpCurrency }}</strong>
         </div>
-        @if (discountPercent > 0) {
+        @if (discountPercent() > 0) {
           <div class="total-row discount">
-            <span>Discount ({{ discountPercent }}%):</span>
-            <strong>-{{ (subtotalBeforeDiscount - totalAfterDiscount) | egpCurrency }}</strong>
+            <span>Discount ({{ discountPercent() }}%):</span>
+            <strong>-{{ discountAmount() | egpCurrency }}</strong>
           </div>
         }
         <div class="total-row grand">
-          <span>Total after discount:</span>
-          <strong>{{ totalAfterDiscount | egpCurrency }}</strong>
+          <span>Grand total:</span>
+          <strong>{{ grandTotal() | egpCurrency }}</strong>
         </div>
       </div>
       <button type="button" class="btn-checkout" (click)="onCheckout()">Checkout</button>

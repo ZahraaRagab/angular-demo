@@ -1,21 +1,19 @@
-import { Component, EventEmitter, Input, Output } from '@angular/core';
+import { Component, input, output } from '@angular/core';
 import { Product } from '../../../../core/models/product';
-import { EgpCurrencyPipe } from '../../../../core/pipes/egp-currency.pipe';
+import { ProductCard } from '../product-card/product-card';
 
 @Component({
   selector: 'app-product-list',
   standalone: true,
-  imports: [EgpCurrencyPipe],
+  imports: [ProductCard],
   templateUrl: './product-list.component.html',
   styleUrl: './product-list.component.css',
 })
 export class ProductListComponent {
-  @Input({ required: true }) products: Product[] = [];
-  @Input() selectedId: number | null = null;
+  readonly products = input.required<Product[]>();
+  readonly selectedId = input<number | null>(null);
+  readonly loading = input(false);
 
-  @Output() productSelected = new EventEmitter<Product>();
-
-  onSelect(product: Product): void {
-    this.productSelected.emit(product);
-  }
+  readonly productSelected = output<Product>();
+  readonly addToCart = output<Product>();
 }

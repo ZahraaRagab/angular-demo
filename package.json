@@ -3,9 +3,10 @@
   "version": "0.0.0",
   "scripts": {
     "ng": "ng",
-    "start": "ng serve",
+    "start": "concurrently \"npm run api\" \"ng serve\"",
+    "serve": "ng serve",
     "api": "json-server --watch db.json --port 3000",
-    "dev": "concurrently \"npm run api\" \"npm start\"",
+    "dev": "npm start",
     "build": "ng build",
     "watch": "ng build --watch --configuration development",
     "test": "ng test"

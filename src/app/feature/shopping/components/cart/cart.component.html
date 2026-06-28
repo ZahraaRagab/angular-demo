@@ -9,7 +9,7 @@
   } @else if (cartError()) {
     <div class="error">
       <p>{{ cartError() }}</p>
-      <p class="error-hint">Run <code>npm run dev</code> to start Angular + json-server together.</p>
+      <p class="error-hint">Run <code>npm start</code> to start Angular + json-server together.</p>
       <button type="button" class="btn-retry" (click)="retryLoad()">Retry</button>
     </div>
   } @else if (cartItems().length === 0) {

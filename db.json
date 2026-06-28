@@ -61,6 +61,24 @@
       "name": "Phone Case",
       "price": 75,
       "quantity": 1
+    },
+    {
+      "id": 1,
+      "name": "Bluetooth Headphones",
+      "price": 450,
+      "quantity": 3
+    },
+    {
+      "id": 2,
+      "name": "Wireless Mouse",
+      "price": 120,
+      "quantity": 4
+    },
+    {
+      "id": 3,
+      "name": "Mechanical Keyboard",
+      "price": 890,
+      "quantity": 2
     }
   ]
 }

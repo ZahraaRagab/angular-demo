@@ -2,17 +2,31 @@
   <header class="details-header">
     <a routerLink="/products" class="back-link">← Back to list</a>
     @if (resolvedProduct) {
-      <a
-        [routerLink]="['/products', resolvedProduct.id, 'edit']"
-        class="edit-link"
-        [attr.aria-label]="'Edit ' + resolvedProduct.name"
-      >
-        Edit
-      </a>
+      <div class="details-actions">
+        <a
+          [routerLink]="['/products', resolvedProduct.id, 'edit']"
+          class="edit-link"
+          [attr.aria-label]="'Edit ' + resolvedProduct.name"
+        >
+          Edit
+        </a>
+        <button
+          type="button"
+          class="delete-link"
+          [disabled]="deleting()"
+          (click)="onDelete()"
+        >
+          {{ deleting() ? 'Deleting...' : 'Delete' }}
+        </button>
+      </div>
     }
   </header>
 
   <h2>Product Details</h2>
+
+  @if (deleteError()) {
+    <p class="delete-error">{{ deleteError() }}</p>
+  }
 
   @if (!resolvedProduct) {
     <p class="placeholder">Product not found.</p>

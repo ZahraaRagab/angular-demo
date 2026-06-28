@@ -16,51 +16,91 @@
     [attr.aria-label]="pageTitle"
   >
     <div class="field">
-      <label for="name">Name</label>
+      <label for="name">Name *</label>
       <input
         id="name"
         type="text"
         formControlName="name"
         [attr.aria-required]="'true'"
-        [attr.placeholder]="'Product name'"
+        placeholder="Product name"
+        [class.field--invalid]="isInvalid('name')"
       />
-      @if (form.get('name')?.invalid && form.get('name')?.touched) {
+      @if (isInvalid('name')) {
         <span class="field-error">Name is required (min 3 characters).</span>
       }
     </div>
 
     <div class="field-row">
       <div class="field">
-        <label for="price">Price (EGP)</label>
+        <label for="price">Price (EGP) *</label>
         <input
           id="price"
           type="number"
           formControlName="price"
-          [attr.min]="1"
-          [attr.step]="1"
+          min="1"
+          step="1"
+          [class.field--invalid]="isInvalid('price')"
         />
+        @if (isInvalid('price')) {
+          <span class="field-error">Price must be at least 1 EGP.</span>
+        }
       </div>
 
       <div class="field">
-        <label for="category">Category</label>
-        <input id="category" type="text" formControlName="category" />
+        <label for="category">Category *</label>
+        <select
+          id="category"
+          formControlName="category"
+          [class.field--invalid]="isInvalid('category')"
+        >
+          @for (cat of categories; track cat) {
+            <option [value]="cat">{{ cat }}</option>
+          }
+        </select>
+        @if (isInvalid('category')) {
+          <span class="field-error">Category is required.</span>
+        }
       </div>
     </div>
 
     <div class="field">
-      <label for="description">Description</label>
+      <label for="description">Description *</label>
       <textarea
         id="description"
         rows="4"
         formControlName="description"
-        [attr.maxlength]="500"
+        maxlength="500"
+        placeholder="Describe the product..."
+        [class.field--invalid]="isInvalid('description')"
       ></textarea>
+      @if (isInvalid('description')) {
+        <span class="field-error">Description is required (10–500 characters).</span>
+      }
     </div>
 
     <div class="field">
-      <label for="image">Image URL</label>
-      <input id="image" type="url" formControlName="image" />
+      <label for="image">Image URL *</label>
+      <input
+        id="image"
+        type="url"
+        formControlName="image"
+        placeholder="https://example.com/image.png"
+        [class.field--invalid]="isInvalid('image')"
+      />
+      @if (isInvalid('image')) {
+        <span class="field-error">Enter a valid image URL (http/https).</span>
+      }
     </div>
+
+    @if (form.controls.image.valid && form.controls.image.value) {
+      <div class="image-preview">
+        <img
+          [src]="form.controls.image.value"
+          alt="Product preview"
+          [attr.loading]="'lazy'"
+        />
+      </div>
+    }
 
     <div class="field checkbox-field">
       <label>
@@ -73,12 +113,23 @@
       <button
         type="submit"
         class="btn-primary"
-        [disabled]="form.invalid || saving"
+        [disabled]="form.invalid || saving || deleting"
         [attr.aria-busy]="saving"
       >
         {{ saving ? 'Saving...' : submitLabel }}
       </button>
       <a routerLink="/products" class="btn-secondary">Cancel</a>
+
+      @if (isEditMode) {
+        <button
+          type="button"
+          class="btn-danger"
+          [disabled]="saving || deleting"
+          (click)="onDelete()"
+        >
+          {{ deleting ? 'Deleting...' : 'Delete Product' }}
+        </button>
+      }
     </div>
   </form>
 </section>

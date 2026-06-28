@@ -57,7 +57,9 @@ export class ProductService {
     );
   }
 
-  getById(id: number): Product | undefined {
-    return this._products().find((product) => product.id === id);
+  deleteProduct(id: number): Observable<void> {
+    return this.http.delete<void>(`${API_URL.products}/${id}`).pipe(
+      tap(() => this._products.update((items) => items.filter((item) => item.id !== id))),
+    );
   }
 }

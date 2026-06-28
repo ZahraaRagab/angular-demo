@@ -7,9 +7,16 @@
   @if (cartLoading()) {
     <p class="loading">Loading cart...</p>
   } @else if (cartError()) {
-    <p class="error">{{ cartError() }}</p>
+    <div class="error">
+      <p>{{ cartError() }}</p>
+      <p class="error-hint">Run <code>npm run dev</code> to start Angular + json-server together.</p>
+      <button type="button" class="btn-retry" (click)="retryLoad()">Retry</button>
+    </div>
   } @else if (cartItems().length === 0) {
-    <p class="empty">Your cart is empty. Add products from the list.</p>
+    <p class="empty">
+      Your cart is empty.
+      <a routerLink="/products">Browse products</a>
+    </p>
   } @else {
     <ul class="cart-list">
       @for (item of cartItems(); track item.id) {

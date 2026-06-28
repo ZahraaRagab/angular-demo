@@ -1,20 +1,49 @@
 <section class="product-list">
-  <h2>Product List</h2>
+  <header class="list-header">
+    <div>
+      <h2>Product List</h2>
+      <p class="subtitle">{{ resolvedProducts.length }} product(s) loaded via resolver</p>
+    </div>
+    <a routerLink="/products/new" class="add-btn" [attr.title]="'Create a new product'">
+      + Add Product
+    </a>
+  </header>
 
-  @if (loading()) {
-    <p class="loading">Loading products...</p>
-  } @else if (products().length === 0) {
-    <p class="empty">No products available.</p>
-  } @else {
+  @if (loadError) {
+    <div class="api-error">
+      <p>{{ loadError }}</p>
+      <p class="api-hint">Run <code>npm run dev</code> to start Angular + json-server together.</p>
+      <button type="button" class="retry-btn" (click)="retryLoad()">Retry</button>
+    </div>
+  }
+
+  <ng-container *appUnless="resolvedProducts.length === 0">
     <div class="grid">
-      @for (product of products(); track product.id) {
+      @for (product of resolvedProducts; track product.id) {
         <app-product-card
           [product]="product"
-          [highlight]="selectedId() === product.id"
-          (addToCart)="addToCart.emit($event)"
-          (cardSelected)="productSelected.emit($event)"
+          (addToCart)="onAddToCart($event)"
         />
       }
     </div>
+  </ng-container>
+
+  @if (!loadError && resolvedProducts.length === 0) {
+    <p class="empty">No products available.</p>
   }
+
+  <aside
+    class="list-preview"
+    appHighlight="#eef2ff"
+    [ngClass]="{ 'list-preview--active': resolvedProducts.length > 0 }"
+    [ngStyle]="{ 'border-left-color': resolvedProducts.length > 0 ? '#667eea' : '#cbd5e1' }"
+    [attr.data-count]="resolvedProducts.length"
+  >
+    <h3>Quick preview</h3>
+    @if (resolvedProducts.length > 0) {
+      <p>{{ resolvedProducts[0].name | truncate: 40 }}</p>
+    } @else {
+      <p class="muted">Add products to see a preview here.</p>
+    }
+  </aside>
 </section>

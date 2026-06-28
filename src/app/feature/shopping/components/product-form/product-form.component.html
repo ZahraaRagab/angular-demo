@@ -1,0 +1,84 @@
+<section class="form-page">
+  <header class="form-header">
+    <h2 [ngStyle]="{ color: isEditMode ? '#764ba2' : '#667eea' }">{{ pageTitle }}</h2>
+    <a routerLink="/products" class="back-link">← Back to list</a>
+  </header>
+
+  @if (errorMessage) {
+    <p class="form-error">{{ errorMessage }}</p>
+  }
+
+  <form
+    [formGroup]="form"
+    (ngSubmit)="onSubmit()"
+    class="product-form"
+    appHighlight="#f0f9ff"
+    [attr.aria-label]="pageTitle"
+  >
+    <div class="field">
+      <label for="name">Name</label>
+      <input
+        id="name"
+        type="text"
+        formControlName="name"
+        [attr.aria-required]="'true'"
+        [attr.placeholder]="'Product name'"
+      />
+      @if (form.get('name')?.invalid && form.get('name')?.touched) {
+        <span class="field-error">Name is required (min 3 characters).</span>
+      }
+    </div>
+
+    <div class="field-row">
+      <div class="field">
+        <label for="price">Price (EGP)</label>
+        <input
+          id="price"
+          type="number"
+          formControlName="price"
+          [attr.min]="1"
+          [attr.step]="1"
+        />
+      </div>
+
+      <div class="field">
+        <label for="category">Category</label>
+        <input id="category" type="text" formControlName="category" />
+      </div>
+    </div>
+
+    <div class="field">
+      <label for="description">Description</label>
+      <textarea
+        id="description"
+        rows="4"
+        formControlName="description"
+        [attr.maxlength]="500"
+      ></textarea>
+    </div>
+
+    <div class="field">
+      <label for="image">Image URL</label>
+      <input id="image" type="url" formControlName="image" />
+    </div>
+
+    <div class="field checkbox-field">
+      <label>
+        <input type="checkbox" formControlName="inStock" />
+        In stock
+      </label>
+    </div>
+
+    <div class="actions">
+      <button
+        type="submit"
+        class="btn-primary"
+        [disabled]="form.invalid || saving"
+        [attr.aria-busy]="saving"
+      >
+        {{ saving ? 'Saving...' : submitLabel }}
+      </button>
+      <a routerLink="/products" class="btn-secondary">Cancel</a>
+    </div>
+  </form>
+</section>

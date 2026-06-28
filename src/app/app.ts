@@ -1,45 +1,43 @@
-import { Component, effect, inject, signal } from '@angular/core';
-import { ProductListComponent } from './feature/shopping/components/product-list/product-list.component';
-import { ProductDetailsComponent } from './feature/shopping/components/product-details/product-details.component';
-import { CartComponent } from './feature/shopping/components/cart/cart.component';
-import { Product } from './core/models/product';
-import { ProductService } from './core/services/product.service';
+import { Component, inject, OnInit, signal } from '@angular/core';
+import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { filter } from 'rxjs';
+import {
+  NavigationCancel,
+  NavigationEnd,
+  NavigationError,
+  NavigationStart,
+} from '@angular/router';
 import { ProductCartService } from './core/services/product-cart.service';
 
 @Component({
   selector: 'app-root',
-  imports: [ProductListComponent, ProductDetailsComponent, CartComponent],
+  imports: [RouterOutlet, RouterLink, RouterLinkActive],
   templateUrl: './app.html',
   styleUrl: './app.css',
 })
-export class App {
-  private readonly productService = inject(ProductService);
+export class App implements OnInit {
+  private readonly router = inject(Router);
   private readonly productCartService = inject(ProductCartService);
 
-  protected readonly products = this.productService.products;
-  protected readonly productsLoading = this.productService.loading;
-  protected readonly productsError = this.productService.error;
-  protected readonly selectedProduct = signal<Product | null>(null);
+  protected readonly navigating = signal(false);
   protected readonly discountPercent = signal(10);
 
-  constructor() {
-    this.productService.loadProducts();
+  ngOnInit(): void {
     this.productCartService.loadCart();
 
-    effect(() => {
-      const products = this.products();
-      if (products.length > 0 && this.selectedProduct() === null) {
-        this.selectedProduct.set(products[0]);
-      }
-    });
-  }
-
-  onProductSelected(product: Product): void {
-    this.selectedProduct.set(product);
-  }
-
-  onAddToCart(product: Product): void {
-    this.productCartService.addProduct(product);
+    this.router.events
+      .pipe(
+        filter(
+          (event) =>
+            event instanceof NavigationStart ||
+            event instanceof NavigationEnd ||
+            event instanceof NavigationCancel ||
+            event instanceof NavigationError,
+        ),
+      )
+      .subscribe((event) => {
+        this.navigating.set(event instanceof NavigationStart);
+      });
   }
 
   cycleDiscount(): void {

@@ -61,12 +61,6 @@
       "name": "Phone Case",
       "price": 75,
       "quantity": 1
-    },
-    {
-      "id": 2,
-      "name": "Wireless Mouse",
-      "price": 120,
-      "quantity": 1
     }
   ]
 }

@@ -2,35 +2,38 @@
   <header class="app-header">
     <div>
       <h1>Shopping Application</h1>
-      <p>Product List · Product Details · Shopping Cart</p>
+      <p>Product List · Product Details · Add / Edit</p>
     </div>
     <button type="button" class="discount-btn" (click)="cycleDiscount()">
       Store discount: {{ discountPercent() }}%
     </button>
   </header>
 
-  @if (productsError()) {
-    <p class="app-error">{{ productsError() }} Run <code>npm run api</code> first.</p>
-  }
+  <nav class="app-nav" [attr.aria-label]="'Main navigation'">
+    <a
+      routerLink="/products"
+      routerLinkActive="active"
+      [routerLinkActiveOptions]="{ exact: true }"
+      [attr.title]="'Browse all products'"
+    >
+      Products
+    </a>
+    <a routerLink="/products/new" routerLinkActive="active" [attr.title]="'Add a new product'">
+      Add Product
+    </a>
+    <a routerLink="/cart" routerLinkActive="active" [attr.title]="'View shopping cart'">
+      Cart
+    </a>
+  </nav>
 
-  <div class="layout">
-    <div class="main">
-      <app-product-list
-        [products]="products()"
-        [selectedId]="selectedProduct()?.id ?? null"
-        [loading]="productsLoading()"
-        (productSelected)="onProductSelected($event)"
-        (addToCart)="onAddToCart($event)"
-      />
+  <main class="app-main">
+    <router-outlet />
+  </main>
 
-      <app-product-details
-        [product]="selectedProduct()"
-        (addToCart)="onAddToCart($event)"
-      />
+  @if (navigating()) {
+    <div class="loading-overlay" role="status" [attr.aria-live]="'polite'">
+      <div class="spinner" [attr.aria-hidden]="'true'"></div>
+      <p>Loading page data...</p>
     </div>
-
-    <aside class="sidebar">
-      <app-cart [discountPercent]="discountPercent()" />
-    </aside>
-  </div>
+  }
 </div>

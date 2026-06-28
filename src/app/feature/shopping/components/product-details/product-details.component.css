@@ -3,7 +3,47 @@
   border-radius: 10px;
   border: 1px solid #e2e8f0;
   padding: 1.25rem;
-  height: 100%;
+  max-width: 720px;
+}
+
+.details-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 0.75rem;
+}
+
+.back-link,
+.edit-link {
+  font-size: 0.9rem;
+  text-decoration: none;
+  color: #667eea;
+}
+
+.edit-link {
+  padding: 0.35rem 0.75rem;
+  border: 1px solid #667eea;
+  border-radius: 6px;
+}
+
+.back-link:hover,
+.edit-link:hover {
+  opacity: 0.85;
+}
+
+.details__content {
+  border: 2px solid #e2e8f0;
+  border-radius: 10px;
+  padding: 1rem;
+  transition: border-color 0.25s;
+}
+
+.details__content--in-stock {
+  background: linear-gradient(180deg, #f0fdf4 0%, #fff 30%);
+}
+
+.details__content--out-of-stock {
+  background: linear-gradient(180deg, #fef2f2 0%, #fff 30%);
 }
 
 .details h2 {

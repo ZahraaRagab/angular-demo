@@ -1,4 +1,5 @@
 import { Component, computed, inject, input } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { CartItem } from '../../../../core/models/cart-item.model';
 import { ProductCartService } from '../../../../core/services/product-cart.service';
 import { EgpCurrencyPipe } from '../../../../core/pipes/egp-currency.pipe';
@@ -7,7 +8,7 @@ import { DiscountPipe } from '../../../../core/pipes/discount.pipe';
 @Component({
   selector: 'app-cart',
   standalone: true,
-  imports: [EgpCurrencyPipe],
+  imports: [EgpCurrencyPipe, RouterLink],
   providers: [DiscountPipe],
   templateUrl: './cart.component.html',
   styleUrl: './cart.component.css',
@@ -54,5 +55,9 @@ export class CartComponent {
     }
     alert(`Order placed! Grand total: ${this.grandTotal().toFixed(2)} EGP`);
     this.cartService.clearCart();
+  }
+
+  retryLoad(): void {
+    this.cartService.loadCart();
   }
 }

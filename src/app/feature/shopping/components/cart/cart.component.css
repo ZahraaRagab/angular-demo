@@ -36,6 +36,38 @@
   margin: 0;
 }
 
+.error {
+  padding: 1.25rem;
+  margin: 0;
+}
+
+.error p {
+  margin: 0 0 0.5rem;
+  color: #dc2626;
+}
+
+.error-hint {
+  font-size: 0.9rem;
+  color: #7f1d1d !important;
+}
+
+.error code {
+  background: #fef2f2;
+  padding: 0.1rem 0.35rem;
+  border-radius: 4px;
+}
+
+.btn-retry {
+  margin-top: 0.5rem;
+  padding: 0.45rem 1rem;
+  border: none;
+  border-radius: 6px;
+  background: #dc2626;
+  color: #fff;
+  cursor: pointer;
+  font-size: 0.85rem;
+}
+
 .cart-list {
   list-style: none;
   margin: 0;

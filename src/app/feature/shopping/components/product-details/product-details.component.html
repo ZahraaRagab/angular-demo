@@ -1,23 +1,57 @@
 <section class="details">
+  <header class="details-header">
+    <a routerLink="/products" class="back-link">← Back to list</a>
+    @if (resolvedProduct) {
+      <a
+        [routerLink]="['/products', resolvedProduct.id, 'edit']"
+        class="edit-link"
+        [attr.aria-label]="'Edit ' + resolvedProduct.name"
+      >
+        Edit
+      </a>
+    }
+  </header>
+
   <h2>Product Details</h2>
 
-  @if (!product()) {
-    <p class="placeholder">Select a product from the list to see details.</p>
+  @if (!resolvedProduct) {
+    <p class="placeholder">Product not found.</p>
   } @else {
-    <div class="details__content">
-      <img [src]="product()!.image" [alt]="product()!.name" />
+    <div
+      class="details__content"
+      appHighlight="#faf5ff"
+      [ngClass]="{
+        'details__content--in-stock': resolvedProduct.inStock,
+        'details__content--out-of-stock': !resolvedProduct.inStock
+      }"
+      [ngStyle]="{
+        'border-color': resolvedProduct.inStock ? '#86efac' : '#fca5a5'
+      }"
+      [attr.data-product-id]="resolvedProduct.id"
+      [attr.data-category]="resolvedProduct.category"
+    >
+      <img
+        [src]="resolvedProduct.image"
+        [alt]="resolvedProduct.name"
+        [attr.loading]="'lazy'"
+      />
       <div class="details__info">
-        <span class="category">{{ product()!.category }}</span>
-        <h3>{{ product()!.name }}</h3>
-        <p class="price">{{ product()!.price | egpCurrency }}</p>
-        <p class="description">{{ product()!.description }}</p>
-        <p class="stock" [class.out]="!product()!.inStock">
-          {{ product()!.inStock ? 'Available' : 'Currently unavailable' }}
+        <span class="category">{{ resolvedProduct.category }}</span>
+        <h3>{{ resolvedProduct.name }}</h3>
+        <p class="price">{{ resolvedProduct.price | egpCurrency }}</p>
+        <p class="description">{{ resolvedProduct.description | truncate: 120 }}</p>
+        <p
+          class="stock"
+          [ngClass]="{ out: !resolvedProduct.inStock, available: resolvedProduct.inStock }"
+          [attr.role]="'status'"
+        >
+          {{ resolvedProduct.inStock ? 'Available' : 'Currently unavailable' }}
         </p>
         <button
           type="button"
           class="add-btn"
-          [disabled]="!product()!.inStock"
+          [disabled]="!resolvedProduct.inStock"
+          [attr.aria-disabled]="!resolvedProduct.inStock"
           (click)="onAddToCart()"
         >
           Add to Cart

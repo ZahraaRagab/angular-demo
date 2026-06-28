@@ -1,9 +1,21 @@
-<article
+<a
   class="card"
-  [class.card--highlight]="highlight()"
-  (click)="onCardClick()"
+  [routerLink]="['/products', product().id]"
+  appHighlight="#f8fafc"
+  [ngClass]="{
+    'card--in-stock': product().inStock,
+    'card--out-of-stock': !product().inStock
+  }"
+  [ngStyle]="{
+    opacity: product().inStock ? '1' : '0.85'
+  }"
+  [attr.data-product-id]="product().id"
+  [attr.aria-label]="'View details for ' + product().name"
 >
-  <div class="card__badge" [class.card__badge--out]="!product().inStock">
+  <div
+    class="card__badge"
+    [ngClass]="{ 'card__badge--out': !product().inStock }"
+  >
     {{ product().inStock ? 'In Stock' : 'Out of Stock' }}
   </div>
 
@@ -11,23 +23,24 @@
     class="card__image"
     [src]="product().image"
     [alt]="product().name"
+    [attr.loading]="'lazy'"
     (error)="onImageError($event)"
   />
 
   <div class="card__body">
     <span class="card__category">{{ product().category | uppercase }}</span>
     <h3 class="card__title">{{ product().name }}</h3>
+    <p class="card__desc">{{ product().description | truncate: 55 }}</p>
     <p class="card__price">{{ product().price | price }}</p>
 
     <button
       class="card__btn"
       type="button"
       [disabled]="!product().inStock"
+      [attr.aria-disabled]="!product().inStock"
       (click)="onAddToCart($event)"
     >
       Add to Cart
     </button>
-
-    <p class="card__clicks">Card clicks: {{ clickCount }}</p>
   </div>
-</article>
+</a>
